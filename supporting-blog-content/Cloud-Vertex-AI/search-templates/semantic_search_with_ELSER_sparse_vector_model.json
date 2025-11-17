@@ -1,0 +1,39 @@
+#ELSER sparse_vector search template with ELSER (chunked)
+PUT _scripts/google-template-elser
+{
+  "script": {
+    "lang": "mustache",
+    "source": {
+      "_source": false,
+        "size": "{{num_hits}}",
+        "query": {
+          "nested": {
+            "path": "document_text.inference.chunks",
+            "query":{
+              "sparse_vector":{
+                "field": "document_text.inference.chunks.embeddings",
+                "inference_id":".elser-2-elasticsearch",
+                "query":"{{query}}"
+              }
+            },
+          "inner_hits": {
+            "size": 1,
+            "name": "{{index_name}}.document_text",
+            "_source": "*.text"
+          }
+        }
+      }
+    }  
+  }
+}
+
+#Run the ELSER chunked templated search - chunks returned, not full documents
+GET nqdataset-simplified-clean-semantictext/_search/template
+{
+  "id": "google-template-elser",
+  "params": {
+    "query": "What's the most famous food in Italian cousine?",
+    "index_name": "<your-index-name-here>",
+    "num_hits": 10
+  }
+}
